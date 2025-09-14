@@ -253,15 +253,19 @@ function createEnhancedConfetti() {
 }
 
 function redeemPrize() {
+    // Codificar o prêmio para URL
     const encodedPrize = encodeURIComponent(selectedPrize);
     
-    const message = `Olá%2C%20acabei%20de%20raspar%20a%20raspadinha%20e%20ganhei%20${encodedPrize}.%20Gostaria%20de%20saber%20como%20posso%20resgatar%20meu%20prêmio.`;
+    // Criar mensagem personalizada para WhatsApp com novo formato
+    const message = `Raspadinha%20Mary%20Kay%20🎉%0A%0AOlá!%0AAcabei%20de%20ganhar%20${encodedPrize}%0AComo%20posso%20resgatar%20meu%20prêmio?`;
     
+    // Número da consultora
     const phoneNumber = '5585997711192';
     
+    // Criar URL do WhatsApp
     const whatsappURL = `https://wa.me/${phoneNumber}?text=${message}`;
     
-
+    // Abrir WhatsApp em nova aba
     window.open(whatsappURL, '_blank');
 }
 
