@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mary Kay - Raspe e Ganhe!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="background-elements">
+        <div class="heart">♥</div>
+        <div class="star">✦</div>
+        <div class="diamond">♦</div>
+        <div class="heart">♥</div>
+        <div class="star">✦</div>
+        <div class="diamond">♦</div>
+    </div>
+
+    <header>
+        <div class="logo">
+            <h1>Mary Kay</h1>
+        </div>
+        <h2 class="campaign-title">RASPE E GANHE!</h2>
+    </header>
+
+    <main>
+        <h3 class="welcome-title">O presente da sua pele está aqui! Raspe para ganhar um prêmio exclusivo.</h3>
+        
+        <div class="scratch-container" id="scratchContainer">
+            <div class="scratch-area">
+                <canvas id="scratchCanvas" width="300" height="200"></canvas>
+                <div class="prize-content" id="prizeContent">
+                    <div class="prize-text" id="prizeText"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-section" id="resultSection" style="display: none;">
+            <h4 class="congratulations">PARABÉNS! VOCÊ GANHOU:</h4>
+            <div class="prize-display" id="prizeDisplay"></div>
+            <button class="redeem-button" id="redeemButton">Resgatar Prêmio</button>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
