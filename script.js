@@ -39,6 +39,7 @@ function initializeScratchCard() {
     addEventListeners();
     
     totalPixels = canvas.width * canvas.height;
+    enforceRateLimit(); // aplica o limitador ao carregar
 }
 
 function adjustCanvasSize() {
@@ -145,6 +146,10 @@ function handleTouch(e) {
 
 function startScratch(e) {
     if (scratchComplete) return;
+    if (isRateLimited()) {
+        showCooldownOverlay(getRemainingTimeMs());
+        return; // bloqueia tentativa durante cooldown
+    }
     isDrawing = true;
     
     document.querySelector('.scratch-container').style.animation = 'none';
@@ -192,6 +197,9 @@ function checkScratchProgress() {
 
 function completeScratch() {
     scratchComplete = true;
+
+    // Inicia o cooldown de 1h ao finalizar a raspagem (revelação de prêmio)
+    localStorage.setItem('lastScratchTime', Date.now().toString());
     
     const scratchContainer = document.getElementById('scratchContainer');
     scratchContainer.style.transition = 'opacity 0.8s ease-out, transform 0.8s ease-out';
@@ -292,4 +300,118 @@ function resetScratchCard() {
     
     initializeScratchCard();
     selectRandomPrize();
+    enforceRateLimit(); // revalida ao resetar
+}
+
+// Helpers de limite por dispositivo (1 hora)
+const RATE_LIMIT_MS = 60 * 60 * 1000; // 1 hora
+let cooldownInterval = null;
+
+function isRateLimited() {
+    const last = localStorage.getItem('lastScratchTime');
+    if (!last) return false;
+    const diff = Date.now() - parseInt(last, 10);
+    return diff < RATE_LIMIT_MS;
+}
+
+function getRemainingTimeMs() {
+    const last = localStorage.getItem('lastScratchTime');
+    if (!last) return 0;
+    const diff = Date.now() - parseInt(last, 10);
+    return Math.max(RATE_LIMIT_MS - diff, 0);
+}
+
+function enforceRateLimit() {
+    if (isRateLimited()) {
+        showCooldownOverlay(getRemainingTimeMs());
+        return true;
+    } else {
+        removeCooldownOverlay();
+        return false;
+    }
+}
+
+function showCooldownOverlay(remainingMs) {
+    let overlay = document.getElementById('cooldownOverlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'cooldownOverlay';
+        overlay.style.position = 'absolute';
+        overlay.style.top = '0';
+        overlay.style.left = '0';
+        overlay.style.width = '100%';
+        overlay.style.height = '100%';
+        overlay.style.background = 'rgba(255, 255, 255, 0.85)';
+        overlay.style.backdropFilter = 'blur(2px)';
+        overlay.style.display = 'flex';
+        overlay.style.alignItems = 'center';
+        overlay.style.justifyContent = 'center';
+        overlay.style.textAlign = 'center';
+        overlay.style.zIndex = '100';
+        overlay.style.borderRadius = '20px';
+        overlay.style.pointerEvents = 'all';
+        overlay.style.userSelect = 'none';
+
+        const content = document.createElement('div');
+        content.style.color = '#FF69B4';
+        content.style.fontFamily = "'Poppins', sans-serif";
+        content.style.fontWeight = '600';
+        content.style.fontSize = '1rem';
+
+        const title = document.createElement('div');
+        title.textContent = 'Aguarde para jogar novamente';
+        title.style.marginBottom = '0.5rem';
+
+        const countdown = document.createElement('div');
+        countdown.id = 'cooldownCountdown';
+        countdown.style.color = '#444';
+        countdown.style.fontWeight = '500';
+        countdown.style.fontSize = '0.95rem';
+
+        content.appendChild(title);
+        content.appendChild(countdown);
+        overlay.appendChild(content);
+
+        const scratchAreaEl = document.querySelector('.scratch-area');
+        scratchAreaEl.style.position = 'relative';
+        scratchAreaEl.appendChild(overlay);
+    }
+    updateCountdown(remainingMs);
+    if (cooldownInterval) clearInterval(cooldownInterval);
+    cooldownInterval = setInterval(() => {
+        const ms = getRemainingTimeMs();
+        if (ms > 0) {
+            updateCountdown(ms);
+        } else {
+            clearInterval(cooldownInterval);
+            removeCooldownOverlay();
+        }
+    }, 1000);
+}
+
+function updateCountdown(ms) {
+    const el = document.getElementById('cooldownCountdown');
+    if (!el) return;
+    const { hours, minutes, seconds } = msToHMS(ms);
+    const display = hours > 0
+        ? `${hours}h ${minutes}m ${seconds}s`
+        : `${minutes}min ${seconds}s`;
+    el.textContent = `Faltam ${display} para jogar novamente.`;
+}
+
+function msToHMS(ms) {
+    const totalSeconds = Math.ceil(ms / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return { hours, minutes, seconds };
+}
+
+function removeCooldownOverlay() {
+    const overlay = document.getElementById('cooldownOverlay');
+    if (overlay) overlay.remove();
+    if (cooldownInterval) {
+        clearInterval(cooldownInterval);
+        cooldownInterval = null;
+    }
 }
