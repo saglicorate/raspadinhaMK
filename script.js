@@ -8,12 +8,12 @@ const prizes = [
 ];
 
 const prizeWeights = {
-    "10% off na próxima compra": 20,
-    "R$10,00 de desconto em compras acima de R$100,00": 20,
-    "Compre 2, leve 3 batons": 5, 
-    "Brinde Surpresa": 20,
-    "Sessão VIP de cuidados com a pele gratuita": 20,
-    "Agendamento de auto maquiagem personalizada online/presencial": 15
+    "10% off na próxima compra": 7,  // desconto ~7%
+    "R$10,00 de desconto em compras acima de R$100,00": 8,  // desconto ~8%
+    "Compre 2, leve 3 batons": 5,  // baixa frequência
+    "Brinde Surpresa": 10,  // menos brindes
+    "Sessão VIP de cuidados com a pele gratuita": 35,  // mais limpeza de pele
+    "Agendamento de auto maquiagem personalizada online/presencial": 35  // mais auto maquiagem
 };
 
 let canvas, ctx;
